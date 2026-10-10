@@ -1,5 +1,9 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { Expose } from 'class-transformer';
+import { Expose, Transform } from 'class-transformer';
+
+// ?userIds=a приходит строкой, ?userIds=a&userIds=b — массивом
+const toArray = ({ value }: { value: unknown }) =>
+  value === undefined ? undefined : [value].flat();
 import { IsEnum, IsNumber, IsOptional, IsString } from 'class-validator';
 import { TransactionStatus, TransactionType } from '../transaction.types.js';
 
@@ -9,6 +13,7 @@ export class GetTransactionsFilterDto {
     type: [String],
     required: false,
   })
+  @Transform(toArray)
   @IsString({ each: true })
   @IsOptional()
   @Expose()
@@ -19,6 +24,7 @@ export class GetTransactionsFilterDto {
     type: [String],
     required: false,
   })
+  @Transform(toArray)
   @IsString({ each: true })
   @IsOptional()
   @Expose()

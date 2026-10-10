@@ -38,7 +38,7 @@ export class TransactionRepository {
     const query = this.transactionRepository.createQueryBuilder(alias);
 
     if (userIds?.length) {
-      query.andWhere(`${alias}.userId in (:..userIds)`, { userIds });
+      query.andWhere(`${alias}.userId in (:...userIds)`, { userIds });
     }
 
     if (ids?.length) {
@@ -46,7 +46,7 @@ export class TransactionRepository {
     }
 
     if (amounts?.length) {
-      query.andWhere(`${alias}.amount in (:..amounts)`, { amounts });
+      query.andWhere(`${alias}.amount in (:...amounts)`, { amounts });
     }
 
     if (type) {

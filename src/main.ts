@@ -4,6 +4,7 @@ import { ConfigService } from '@nestjs/config';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { MicroserviceOptions } from '@nestjs/microservices';
 import { kafkaOptionsFactory } from './config/kafka/kafka.config.js';
+import { ValidationPipe } from '@nestjs/common';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
@@ -26,6 +27,13 @@ async function bootstrap() {
   const document = SwaggerModule.createDocument(app, configSwagger);
 
   SwaggerModule.setup(`${config.get('HTTP_PREFIX')}/docs`, app, document);
+
+  app.useGlobalPipes(
+    new ValidationPipe({
+      transform: true,
+      transformOptions: { enableImplicitConversion: true },
+    }),
+  );
   //подписка на брокер сообщений
   await app.startAllMicroservices();
   await app.listen(config.get('HTTP_PORT') ?? 9002);
